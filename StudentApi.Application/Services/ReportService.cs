@@ -22,6 +22,52 @@ public class ReportService : IReportService
         _enrollmentRepo = enrollmentRepo;
         _markRepo = markRepo;
     }
+    /*
+ * CURRENT IMPLEMENTATION — In-Memory (ConcurrentDictionary)
+ * We manually pre-fetch all collections and use Join + GroupBy to simulate
+ * EF Core's Include behavior since we have no real query engine.
+ *
+ * IF THIS WERE A REAL DATABASE — Best Practice with EF Core:
+ *
+ * Instead of multiple round-trips to the DB, we would use a single query
+ * with Include + ThenInclude to load all related data eagerly:
+ *
+ * Single Student Report:
+ * ---------------------------------------------------------------
+ * var report = await _context.Students
+ *     .Where(s => s.Id == studentId)
+ *     .Include(s => s.Enrollments)
+ *         .ThenInclude(e => e.Class)
+ *     .Include(s => s.Marks)
+ *     .FirstOrDefaultAsync();
+ *
+ * All Students Report:
+ * ---------------------------------------------------------------
+ * var reports = await _context.Students
+ *     .Include(s => s.Enrollments)
+ *         .ThenInclude(e => e.Class)
+ *     .Include(s => s.Marks)
+ *     .AsNoTracking()           // no change tracking needed — read-only query
+ *     .ToListAsync();
+ *
+ * Why this is optimal for a real DB:
+ * ---------------------------------------------------------------
+ * 1. Single SQL query with JOINs — no N+1 problem
+ *    (N+1 = 1 query for students + N queries for each student's data)
+ *
+ * 2. AsNoTracking() — skips EF change tracking overhead
+ *    since we are only reading, not updating
+ *
+ * 3. ThenInclude chains the nested relationship in one shot:
+ *    Student → Enrollments → Class (3 levels in one query)
+ *
+ * 4. FirstOrDefaultAsync / ToListAsync — fully async,
+ *    no thread blocking on DB I/O
+ *
+ * The current in-memory approach pre-fetches everything manually
+ * to achieve the same result — one pass per collection,
+ * then Join + Dictionary lookup to avoid nested loops.
+ */
     public (object? Result, string? Error) GetStudentReport(int? studentId)
     {
         var allEnrollments = _enrollmentRepo.GetAll().ToList();
@@ -100,3 +146,4 @@ public class ReportService : IReportService
             (decimal)overall);
     }
 }
+

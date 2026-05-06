@@ -10,6 +10,6 @@ public class CreateStudentValidator : Validator<CreateStudentRequest>
     {
         RuleFor(x => x.FirstName).NotEmpty().WithMessage("First name is required.").MaximumLength(100);
         RuleFor(x => x.LastName).NotEmpty().WithMessage("Last name is required.").MaximumLength(100);
-        RuleFor(x => x.Age).GreaterThan(0).WithMessage("Age must be positive.").LessThanOrEqualTo(120);
+        RuleFor(x => x.Age).GreaterThan(0).WithMessage("Age must be positive.");
     }
 }
