@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StudentApi.Api/StudentApi.Api.csproj" />
+  <Project Path="StudentApi.Application/StudentApi.Application.csproj" />
+  <Project Path="StudentApi.Domain/StudentApi.Domain.csproj" />
+  <Project Path="StudentApi.Infrastructure/StudentApi.Infrastructure.csproj" />
+</Solution>
